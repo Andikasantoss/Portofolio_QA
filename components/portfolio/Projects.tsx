@@ -1,9 +1,9 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
-import { ExternalLink } from 'lucide-react';
-import { img } from 'framer-motion/client';
+import { ExternalLink, X } from 'lucide-react';
 
 const projects = [
   {
@@ -22,9 +22,9 @@ const projects = [
     img: '/images/cardsedu.png',
   },
   {
-    title: 'Inventory API Testing',
-    desc: 'Load and stress testing using JMeter for high-traffic API.',
-    img: 'https://images.unsplash.com/photo-1669023414166-a4cc7c0fe1f5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
+    title: 'Website Aspira',
+    desc: 'Website Aspira is a website for Aspira, a company that provides IT solutions for schools, universities, and other educational institutions.Aspira is an automotive spare parts brand for motorcycles and cars that is widely distributed in Indonesia through official networks and online channels, and is part of Astra Otoparts.',
+    img: '/images/website-aspira.png',
   },
   {
     title: 'B2B Fintech Portal',
@@ -61,14 +61,12 @@ const projects = [
     desc: 'Functional testing for complex discount & shipping logic.',
     img: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
   },
-  {
-    title: 'Smart City Platform',
-    desc: 'UI/UX testing for government public service application.',
-    img: 'https://images.unsplash.com/photo-1551288049-bbbda5366392?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-  },
+
 ];
 
 export default function Projects() {
+  const [selectedProject, setSelectedProject] = useState<typeof projects[0] | null>(null);
+
   return (
     <section id="projects" className="py-24 bg-background">
       <div className="container mx-auto px-6">
@@ -92,12 +90,13 @@ export default function Projects() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.05 }}
+              onClick={() => setSelectedProject(project)}
             >
-              <Card className="group overflow-hidden border-none shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer">
+              <Card className="group overflow-hidden border-none shadow-sm hover:shadow-xl transition-all duration-500 cursor-pointer h-full">
                 <CardContent className="p-0">
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <img 
-                      src={project.img} 
+                    <img
+                      src={project.img}
                       alt={project.title}
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     />
@@ -117,6 +116,46 @@ export default function Projects() {
           ))}
         </div>
       </div>
+
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-5xl w-full max-h-[90vh] bg-background/5 rounded-2xl overflow-hidden border border-white/10 shadow-2xl flex flex-col"
+            >
+              <button
+                onClick={() => setSelectedProject(null)}
+                className="absolute top-4 right-4 z-50 p-2 rounded-full bg-black/50 text-white/70 hover:text-white hover:bg-black/70 transition-all"
+              >
+                <X size={24} />
+              </button>
+
+              <div className="flex-1 overflow-hidden flex items-center justify-center bg-black/20">
+                <img
+                  src={selectedProject.img}
+                  alt={selectedProject.title}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
+              <div className="p-6 bg-background border-t">
+                <h3 className="text-2xl font-bold mb-2">{selectedProject.title}</h3>
+                <p className="text-muted-foreground">{selectedProject.desc}</p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
